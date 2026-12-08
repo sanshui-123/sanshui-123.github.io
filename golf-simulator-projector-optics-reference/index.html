@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Golf Simulator Projector 4:3 &amp; 16:10 Throw Distance, Custom 4K GPU Resolution &amp; Shadow Ray-Trace Reference</title>
+  <meta name="description" content="Open optical reference for mounting 16:9 short-throw 4K/1080p DLP projectors on 4:3 and 16:10 golf simulator impact screens without letterbox bars, club-arc collisions, or golfer shadows.">
+  <link rel="canonical" href="https://sanshui-123.github.io/golf-simulator-projector-optics-reference/">
+  <style>
+    :root { color-scheme: light dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { max-width: 820px; margin: 40px auto; padding: 0 20px; line-height: 1.65; }
+    h1 { font-size: 1.7rem; line-height: 1.25; margin-bottom: 0.4rem; }
+    h2 { font-size: 1.2rem; margin-top: 2rem; border-bottom: 1px solid rgba(128,128,128,0.25); padding-bottom: 0.35rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.93rem; }
+    th, td { border: 1px solid rgba(128,128,128,0.28); padding: 8px 10px; text-align: left; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+    .meta { opacity: 0.75; font-size: 0.92rem; }
+    .callout { border-left: 3px solid #1b5e43; padding: 10px 14px; background: rgba(27,94,67,0.08); margin: 1.1rem 0; }
+  </style>
+</head>
+<body>
+  <p class="meta"><a href="https://sanshui-123.github.io/">&larr; All Open Reference Datasets</a> &middot; Updated December 2026</p>
+  <h1>Golf Simulator Projector 4:3 &amp; 16:10 Throw Distance &amp; Shadow Ray-Trace Reference</h1>
+  <p>Standard home-theater calculators compute <code>Screen Width &times; Throw Ratio</code>, which underestimates ceiling mounting distance by <strong>2' 7" on a 10'&times;7'9" (4:3) golf enclosure</strong> because 16:9 DLP projectors specify throw ratio against the uncropped 16:9 DMD chip width.</p>
+
+  <div class="callout">
+    <strong>Interactive Side-Elevation Blueprint:</strong> Model your exact impact screen dimensions, ceiling height, golfer height, and overhead launch monitor clearances in the <a href="https://clubcarry.com/golf-simulator-projector-calculator.html">Club Carry Golf Simulator Projector Calculator</a>.
+  </div>
+
+  <h2>1. Full-Height Custom GPU Resolution Throw Matrix (16:9 Native Chip)</h2>
+  <p>Formula when filling full vertical height via custom NVIDIA/AMD PC resolution: <code>Throw = Screen Height &times; (16 / 9) &times; Lens Throw Ratio</code>.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Projector</th>
+        <th>Throw &amp; Lumens</th>
+        <th>10'&times;7'9" (4:3 &middot; 2788&times;2160)</th>
+        <th>12'&times;7'6" (16:10 &middot; 3456&times;2160)</th>
+        <th>13'4"&times;7'6" (16:9 &middot; 3840&times;2160)</th>
+        <th>10'&times;7'9" Brightness (0.85 Gain)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>BenQ AK700ST</strong></td><td>0.69&ndash;0.83 &middot; 4,000 lm 4K</td><td>9' 6" &ndash; 11' 5"</td><td>9' 2" &ndash; 11' 1"</td><td>9' 2" &ndash; 11' 1"</td><td>32 fL (5" flush + ~8&deg; V-fit)</td></tr>
+      <tr><td><strong>BenQ LK936ST</strong></td><td>0.81&ndash;0.89 &middot; 5,100 lm 4K</td><td>11' 2" &ndash; 12' 3"</td><td>10' 10" &ndash; 11' 10"</td><td>10' 10" &ndash; 11' 10"</td><td>41 fL (5" flush &middot; 0&deg; lens shift)</td></tr>
+      <tr><td><strong>BenQ TK710STi</strong></td><td>0.69&ndash;0.83 &middot; 3,200 lm 4K</td><td>9' 6" &ndash; 11' 5"</td><td>9' 2" &ndash; 11' 1"</td><td>9' 2" &ndash; 11' 1"</td><td>25 fL</td></tr>
+      <tr><td><strong>BenQ TH671ST</strong></td><td>0.69&ndash;0.83 &middot; 3,000 lm 1080p</td><td>9' 6" &ndash; 11' 5" (1394&times;1080)</td><td>9' 2" &ndash; 11' 1" (1728&times;1080)</td><td>9' 2" &ndash; 11' 1"</td><td>24 fL</td></tr>
+      <tr><td><strong>Optoma GT2100HDR</strong></td><td>0.496 Fixed &middot; 4,200 lm 1080p</td><td>6' 10" (Ahead of tee)</td><td>6' 7" (Ahead of tee)</td><td>6' 7"</td><td>33 fL</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Swing-Arc Safe Ceiling Mounting &amp; Companion Bay Planners</h2>
+  <ul>
+    <li><strong>Never hang a 20"+ rigid drop pipe into the 8' 9" driver follow-through zone:</strong> In 9' 6"&ndash;10' 0" garages without optical lens shift, use a 5" low-profile ceiling mount (keeping the lens at 9' 1"&ndash;9' 7" H) paired with 5&deg;&ndash;8&deg; auto screen-fit keystone, or select an optical lens-shift model like the LK936ST.</li>
+    <li><a href="https://clubcarry.com/golf-simulator-room-size-calculator.html">Golf Simulator Room Size Calculator</a> &mdash; verify 45.5" driver ceiling arc, offset mat width, and rear radar vs. optical depth.</li>
+    <li><a href="https://clubcarry.com/protee-vx-garmin-r50-mevo-gen-2-room-size.html">ProTee VX, Garmin Approach R50 &amp; Mevo Gen 2 Bay Fit Planner</a> &mdash; check 3' 6" front-overhead calibration windows and ceiling drop-poles.</li>
+    <li><a href="https://clubcarry.com/square-golf-launch-monitor-room-size.html">Square Golf Launch Monitor Tight-Garage Room Size Guide</a> &mdash; 14-foot depth optical bay layout.</li>
+    <li><a href="https://clubcarry.com/golf-simulator-cost-calculator.html">Home Golf Simulator Cost &amp; 3-Year Software TCO Calculator</a> &mdash; itemize enclosure, hitting strip, gaming PC, projector, and GSPro subscriptions.</li>
+    <li><a href="https://clubcarry.com/launch-monitor-csv-analyzer.html">Launch Monitor Session CSV Dispersion &amp; Gapping Analyzer</a> &middot; <a href="https://clubcarry.com/printable-yardage-book.html">Printable Pocket Yardage Book PDF</a> &middot; <a href="https://gist.github.com/sanshui-123/a6298f62f5607d1091f1adb3786c7df1">Raw Markdown Gist Dataset</a>.</li>
+  </ul>
+</body>
+</html>
