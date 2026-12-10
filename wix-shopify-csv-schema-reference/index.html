@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wix Stores to Shopify Product CSV Schema, Surcharge Math &amp; ~mv2 Media Reference</title>
+  <meta name="description" content="Open field specification for converting Wix Stores product CSV exports to Shopify: relative variant surcharge addition, bare ~mv2.jpg CDN prefixing, semicolon gallery splitting, and InStock enum cleanup.">
+  <link rel="canonical" href="https://sanshui-123.github.io/wix-shopify-csv-schema-reference/">
+  <style>
+    :root { color-scheme: light dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { max-width: 820px; margin: 40px auto; padding: 0 20px; line-height: 1.65; }
+    h1 { font-size: 1.7rem; line-height: 1.25; margin-bottom: 0.4rem; }
+    h2 { font-size: 1.2rem; margin-top: 2rem; border-bottom: 1px solid rgba(128,128,128,0.25); padding-bottom: 0.35rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.93rem; }
+    th, td { border: 1px solid rgba(128,128,128,0.28); padding: 8px 10px; text-align: left; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+    .meta { opacity: 0.75; font-size: 0.92rem; }
+    .callout { border-left: 3px solid #0284c7; padding: 10px 14px; background: rgba(2,132,199,0.08); margin: 1.1rem 0; }
+  </style>
+</head>
+<body>
+  <p class="meta"><a href="https://sanshui-123.github.io/">&larr; All Open Reference Datasets</a> &middot; Updated December 2026</p>
+  <h1>Wix Stores to Shopify Product CSV Schema, Surcharge Math &amp; <code>~mv2</code> Media Reference</h1>
+  <p>Renaming Wix Stores CSV headers 1-to-1 breaks Shopify imports in four deterministic ways: relative variant <code>surcharge</code> deltas get dropped, bare <code>~mv2.jpg</code> Media Manager slugs lack an <code>https://</code> origin, semicolon-delimited galleries collapse onto a single row, and text <code>InStock</code> enums fail integer stock validation.</p>
+
+  <div class="callout">
+    <strong>Browser-Local Interactive Converter:</strong> Test your own Wix export fields and generate compliant UTF-8 Shopify rows with zero server uploads in the <a href="https://rowandrecord.com/wix-to-shopify-csv.html">Row &amp; Record Wix to Shopify CSV Converter</a>.
+  </div>
+
+  <h2>1. Variant Surcharge &amp; Markdown Arithmetic</h2>
+  <p>On Wix <code>fieldType = Variant</code> rows, <code>surcharge</code> stores a positive or negative delta relative to the parent <code>Product</code> base price. Apply surcharge addition <em>before</em> evaluating <code>discountMode</code> (<code>PERCENT</code> or <code>AMOUNT</code>):</p>
+  <pre><code>full_price = max(0, base_price + variant_surcharge)
+if discountMode == "PERCENT" and 0 &lt; discountValue &lt; 100:
+    Price = full_price * (1 - discountValue / 100)
+    Compare_at = full_price
+elif discountMode == "AMOUNT" and 0 &lt; discountValue &lt; full_price:
+    Price = full_price - discountValue
+    Compare_at = full_price</code></pre>
+  <table>
+    <thead>
+      <tr>
+        <th>Scenario</th>
+        <th>Base + Surcharge</th>
+        <th>Discount Mode</th>
+        <th>Shopify <code>Price</code></th>
+        <th><code>Compare-at price</code></th>
+        <th><code>Inventory tracker</code> / Qty</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Standard Variant</td><td><code>28.00 + 0.00</code></td><td><code>NONE</code></td><td><strong>28.00</strong></td><td><em>(blank)</em></td><td><code>shopify</code> / <code>24</code></td></tr>
+      <tr><td>Oversized XL Variant</td><td><code>28.00 + 6.00</code></td><td><code>NONE</code></td><td><strong>34.00</strong></td><td><em>(blank)</em></td><td><code>shopify</code> / <code>24</code></td></tr>
+      <tr><td>XL Variant + 15% Sale</td><td><code>28.00 + 6.00</code></td><td><code>PERCENT 15</code></td><td><strong>28.90</strong></td><td>34.00</td><td><code>shopify</code> / <code>24</code></td></tr>
+      <tr><td>Walnut Tray + 20% Sale</td><td><code>80.00 + 0.00</code></td><td><code>PERCENT 20</code></td><td><strong>64.00</strong></td><td>80.00</td><td><em>(blank)</em> / <em>(blank)</em> (<code>InStock</code>)</td></tr>
+      <tr><td>Compact (-$3) + $4 Off</td><td><code>28.00 - 3.00</code></td><td><code>AMOUNT 4</code></td><td><strong>21.00</strong></td><td>25.00</td><td><code>shopify</code> / <code>0</code> (<code>OutOfStock</code>)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Header Mapping &amp; Media URL Expansion Rules</h2>
+  <table>
+    <thead>
+      <tr><th>Wix Stores Header</th><th>Shopify CSV Target</th><th>Required Transformation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>handleId</code></td><td><code>URL handle</code></td><td>Lowercase alphanumeric + hyphens; shared across parent, variant, and continuation photo rows.</td></tr>
+      <tr><td><code>productImageUrl</code></td><td><code>Product image URL</code></td><td>Prepend <code>https://static.wixstatic.com/media/</code> to bare <code>~mv2.jpg</code> filenames and split <code>;</code> onto vertical continuation rows.</td></tr>
+      <tr><td><code>productOptionDescription1..3</code></td><td><code>Option1..3 value</code></td><td>Read the single option choice from each <code>Variant</code> row rather than the semicolon list on the parent <code>Product</code> row.</td></tr>
+      <tr><td><code>inventory</code></td><td><code>Inventory quantity</code></td><td>Convert text <code>InStock</code> to untracked blank; map <code>OutOfStock</code> to <code>Inventory tracker = shopify</code> and quantity <code>0</code>.</td></tr>
+      <tr><td><code>collection</code></td><td><code>Tags</code></td><td>Replace semicolons (<code>New Arrivals;Summer</code>) with commas for automated Shopify collections.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Companion Preflight Tools &amp; Cross-Domain References</h2>
+  <ul>
+    <li><a href="https://rowandrecord.com/">Row &amp; Record CSV Preflight Workspace</a> &middot; <a href="https://rowandrecord.com/shopify-product-csv-template.html">Canonical Shopify Product CSV Template</a> &middot; <a href="https://rowandrecord.com/shopify-csv-price-check.html">Variant Price Verification</a> &middot; <a href="https://rowandrecord.com/shopify-csv-multiple-images.html">Multi-Image Continuation Row Splitter</a></li>
+    <li><a href="https://clubcarry.com/driver-launch-angle-and-spin-calculator.html">Club Carry Driver Launch Angle, Spin Rate &amp; +4&deg; AoA Calculator</a> &middot; <a href="https://clubcarry.com/golf-simulator-projector-calculator.html">Golf Simulator Projector Throw Calculator</a></li>
+    <li><a href="https://mahjongfirst.com/american-mahjong-flower-and-wind-rules.html">Mahjong First American Mahjong Flower, Season &amp; NEWS Wind Rules</a> &middot; <a href="https://mahjongfirst.com/american-mahjong-setup-and-wall-rules.html">152-Tile Setup &amp; Wall Rules</a></li>
+    <li><a href="https://szfactorytour.com/shenzhen-hardware-tour.html">SZ Factory Tour: Shenzhen Hardware Founder Tour</a> &middot; <a href="https://szfactorytour.com/guides/shenzhen-moq-tooling-lead-time-benchmark.html">2026 Shenzhen MOQ &amp; Tooling Lead-Time Benchmarks</a> &middot; <a href="https://szfactorytour.com/guides/verify-chinese-business-license.html">Verify Chinese Business License (USCC)</a></li>
+  </ul>
+</body>
+</html>
