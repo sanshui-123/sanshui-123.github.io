@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>按账号打开对应浏览器</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 28px 18px 48px; background: #0f1419; color: #e7e9ea; }
+    h1 { font-size: 22px; margin: 0 0 10px; }
+    p { font-size: 15px; line-height: 1.55; color: #8b98a5; margin: 0 0 16px; }
+    a.btn { display: block; padding: 18px 16px; margin: 14px 0; background: #1d9bf0; color: #fff; text-align: center; border-radius: 14px; text-decoration: none; font-size: 18px; font-weight: 600; }
+    .bad { color: #f4212e; }
+  </style>
+</head>
+<body>
+  <h1 id="title">正在准备</h1>
+  <p id="hint">这一页只负责把链接送到指定浏览器，不会发布。</p>
+  <a class="btn" id="go" href="#">打开</a>
+  <p id="note">如果按钮没跳过去，先用系统浏览器打开这一页，再点按钮。</p>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var browser = params.get("browser");
+      var target = params.get("url") || "";
+      var title = document.getElementById("title");
+      var hint = document.getElementById("hint");
+      var go = document.getElementById("go");
+
+      function allowed(u) {
+        try {
+          var parsed = new URL(u);
+          return parsed.protocol === "https:" && (parsed.hostname === "typefully.com" || parsed.hostname === "x.com");
+        } catch (e) {
+          return false;
+        }
+      }
+
+      if ((browser !== "chrome" && browser !== "safari") || !allowed(target)) {
+        title.textContent = "链接无效";
+        title.className = "bad";
+        hint.textContent = "这个地址没有带上可打开的 Typefully 或 X 链接。";
+        go.style.display = "none";
+        return;
+      }
+
+      var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      var href;
+      var label;
+      if (browser === "safari") {
+        href = "x-safari-https://" + target.slice("https://".length);
+        label = "在 Safari 打开";
+        title.textContent = "yue 号 · Safari";
+        hint.textContent = "点下面的按钮，这条会进 Safari，不会留在默认浏览器。";
+      } else {
+        if (ios) href = "googlechromes://" + target.slice("https://".length);
+        else href = "google-chrome://" + target;
+        label = "在 Chrome 打开";
+        title.textContent = "miao 号 · Chrome";
+        hint.textContent = "点下面的按钮，这条会进 Chrome，不会留在默认浏览器。";
+      }
+      go.href = href;
+      go.textContent = label;
+    })();
+  </script>
+</body>
+</html>
