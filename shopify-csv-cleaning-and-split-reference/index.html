@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shopify CSV UTF-8 BOM Byte Math, Invisible Char Sanitization &amp; Handle-Safe Chunking Reference</title>
+  <meta name="description" content="Technical reference for repairing silent Shopify CSV defects (UTF-8 BOM EF BB BF, NBSP C2 A0, ZWSP E2 80 8B, EU semicolons) and splitting multi-variant catalogs under Shopify's 15 MiB limit without severing Handle blocks.">
+  <link rel="canonical" href="https://sanshui-123.github.io/shopify-csv-cleaning-and-split-reference/">
+  <style>
+    :root { color-scheme: light dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { max-width: 820px; margin: 40px auto; padding: 0 20px; line-height: 1.65; }
+    h1 { font-size: 1.7rem; line-height: 1.25; margin-bottom: 0.4rem; }
+    h2 { font-size: 1.2rem; margin-top: 2rem; border-bottom: 1px solid rgba(128,128,128,0.25); padding-bottom: 0.35rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.93rem; }
+    th, td { border: 1px solid rgba(128,128,128,0.28); padding: 8px 10px; text-align: left; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+    pre { overflow-x: auto; padding: 12px 14px; border: 1px solid rgba(128,128,128,0.25); border-radius: 6px; }
+    .meta { opacity: 0.75; font-size: 0.92rem; }
+    .callout { border-left: 3px solid #0284c7; padding: 10px 14px; background: rgba(2,132,199,0.08); margin: 1.1rem 0; }
+  </style>
+</head>
+<body>
+  <p class="meta"><a href="https://sanshui-123.github.io/">&larr; All Open Reference Datasets</a> &middot; Updated December 14, 2026 &middot; <a href="https://gist.github.com/sanshui-123/138b8d90999009a0382a0f1cb5662fd9">Companion Public Gist</a></p>
+  <h1>Shopify CSV UTF-8 BOM Byte Math, Invisible Char Sanitization &amp; Handle-Safe Chunking Reference</h1>
+  <p>Spreadsheet exports from Excel, wholesale suppliers, and European ERPs routinely fail Shopify and CRM imports despite looking normal on screen. Two separate classes of deterministic bugs cause most rejections: invisible byte-level prefixes/whitespace that corrupt header and primary-key matching, and naive fixed-line file splitting that cuts multi-variant or multi-image <code>Handle</code> blocks in half.</p>
+
+  <div class="callout">
+    <strong>Zero-Upload Browser Tools:</strong> Clean dirty CSV/TSV files locally (up to 10 MiB / 50,000 rows) with the <a href="https://rowandrecord.com/csv-cleaner.html">Row &amp; Record CSV Cleaner</a>, or break oversized catalogs into Handle-safe parts (up to 25 MiB) using the <a href="https://rowandrecord.com/split-large-csv-online.html">Handle-Safe CSV Splitter</a>.
+  </div>
+
+  <h2>1. Silent Byte-Level Defects &amp; UTF-8 Signatures</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Defect</th>
+        <th>Unicode / UTF-8 Bytes</th>
+        <th>Byte Length</th>
+        <th>Deterministic Import Failure</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>UTF-8 BOM Header</td>
+        <td><code>U+FEFF</code> (<code>EF BB BF</code>)</td>
+        <td>3 bytes</td>
+        <td>Column 1 parses as <code>\uFEFFHandle</code>, causing <em>Missing required headers</em> on upload.</td>
+      </tr>
+      <tr>
+        <td>Non-Breaking Space (NBSP)</td>
+        <td><code>U+00A0</code> (<code>C2 A0</code>)</td>
+        <td>2 bytes</td>
+        <td>Breaks exact SKU/email deduplication and leaves phantom trailing whitespace.</td>
+      </tr>
+      <tr>
+        <td>Zero-Width Space (ZWSP)</td>
+        <td><code>U+200B</code> (<code>E2 80 8B</code>)</td>
+        <td>3 bytes</td>
+        <td>Invisible character inside copy-pasted titles or SKUs that breaks matching.</td>
+      </tr>
+      <tr>
+        <td>EU Semicolon Delimiter</td>
+        <td><code>;</code> (<code>3B</code>)</td>
+        <td>1 byte</td>
+        <td>Regional Excel exports collapse all columns into Column 1 on comma-delimited parsers.</td>
+      </tr>
+      <tr>
+        <td>Currency-Wrapped Prices</td>
+        <td><code>$64.50 USD</code> / <code>&euro;42.00</code></td>
+        <td>&mdash;</td>
+        <td>Fails strict numeric price validation; plain decimals (<code>64.50</code> / <code>42.00</code>) are required.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Handle-Safe Chunking Algorithm vs. Fixed-Line Splitting</h2>
+  <p>Naive line splitters slice at a fixed row count (e.g., Row 5,000). If Row 5,001 is a child size variant or continuation gallery image for the product starting on Row 4,999, Part 2 begins mid-product and imports as an orphan handle. Grouping rows atomically by <code>Handle</code> (or <code>URL handle</code> / <code>Parent SKU</code>) before flushing chunks preserves every product block and repeats Row 1 headers with CRLF line endings:</p>
+  <pre><code>for block in grouped_by_handle(records):
+    if len(current_rows) &gt; 0 and len(current_rows) + len(block.rows) &gt; max_rows_per_chunk:
+        flush_chunk_with_header(headers, current_rows)
+        current_rows = []
+    current_rows.extend(block.rows)</code></pre>
+  <p>Worked simulation across four multi-variant products (<code>merino-crewneck</code>: 3 rows, <code>linen-overshirt</code>: 3 rows, <code>waxed-parka</code>: 2 rows, <code>selvedge-denim</code>: 4 rows):</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Target Limit</th>
+        <th>Chunks Output</th>
+        <th>Exact Grouping (Zero Severed Handles)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>limit = 4</code></td><td>4 chunks</td><td><code>[3 rows: merino-crewneck(3)]</code>, <code>[3 rows: linen-overshirt(3)]</code>, <code>[2 rows: waxed-parka(2)]</code>, <code>[4 rows: selvedge-denim(4)]</code></td></tr>
+      <tr><td><code>limit = 5</code></td><td>3 chunks</td><td><code>[3 rows: merino-crewneck(3)]</code>, <code>[5 rows: linen-overshirt(3) + waxed-parka(2)]</code>, <code>[4 rows: selvedge-denim(4)]</code></td></tr>
+      <tr><td><code>limit = 6</code></td><td>2 chunks</td><td><code>[6 rows: merino-crewneck(3) + linen-overshirt(3)]</code>, <code>[6 rows: waxed-parka(2) + selvedge-denim(4)]</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Safe Row Ceilings Under Shopify's 15 MiB Upload Limit</h2>
+  <p>Shopify's Product CSV importer enforces a hard <strong>15 MiB (<code>15,728,640</code> bytes)</strong> file ceiling. Targeting a 10% safety buffer of <strong>13.5 MiB (<code>14,155,776</code> bytes)</strong> prevents boundary rejection when Handle blocks vary in size:</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Average Row Footprint</th>
+        <th>Max Rows Under 13.5 MiB Buffer</th>
+        <th>Recommended Batch Setting</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>350 B</code> (price &amp; inventory update)</td><td><code>40,445</code> rows</td><td>5,000&ndash;10,000 rows / part</td></tr>
+      <tr><td><code>600 B</code> (standard variant catalog)</td><td><code>23,592</code> rows</td><td>2,500&ndash;5,000 rows / part</td></tr>
+      <tr><td><code>1,200 B</code> (HTML Body + SEO fields)</td><td><code>11,796</code> rows</td><td>2,500 rows / part</td></tr>
+      <tr><td><code>2,400 B</code> (rich HTML + metafields)</td><td><code>5,898</code> rows</td><td>1,000&ndash;2,500 rows / part</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. Companion Tools &amp; Cross-Domain References</h2>
+  <ul>
+    <li><a href="https://rowandrecord.com/csv-cleaner.html">Row &amp; Record Browser-Local CSV Cleaner &amp; Deduplicator</a> &middot; <a href="https://rowandrecord.com/split-large-csv-online.html">Handle-Safe Large CSV Splitter</a> &middot; <a href="https://rowandrecord.com/shopify-csv-price-check.html">Shopify CSV Price &amp; Field Check</a> &middot; <a href="https://rowandrecord.com/shopify-csv-missing-headers.html">Missing Headers Diagnostic</a> &middot; <a href="https://rowandrecord.com/csv-compare.html">SKU Diff &amp; Price Change Checker</a></li>
+    <li><a href="https://clubcarry.com/golf-ball-compression-by-swing-speed.html">Club Carry 2026 Golf Ball Compression Chart &amp; Swing Speed Matcher</a> &middot; <a href="https://clubcarry.com/golf-altitude-and-elevation-calculator.html">Golf Altitude &amp; Slope Plays-Like Calculator</a></li>
+    <li><a href="https://mahjongfirst.com/read-and-call.html">Mahjong First Read &amp; Call Turn-by-Turn Workbook</a> &middot; <a href="https://mahjongfirst.com/american-mahjong-concealed-vs-exposed-hands.html">Concealed (C) vs. Exposed (X) Hands Guide</a></li>
+    <li><a href="https://szfactorytour.com/guides/china-arrival-card-shenzhen-guide.html">SZ Factory Tour China Arrival Card Online (Shenzhen &amp; HK Day-Trip Helper)</a> &middot; <a href="https://szfactorytour.com/byd-shenzhen-factory-tour.html">BYD &amp; Shenzhen EV Factory Tour Guide</a></li>
+  </ul>
+</body>
+</html>
