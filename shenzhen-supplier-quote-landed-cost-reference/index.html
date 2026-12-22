@@ -77,6 +77,8 @@ Landed Cost / Sellable Unit    = Total First-PO Cash Outlay / Q_sell</code></pre
     </tbody>
   </table>
 
+  <p>To reproduce the comparison, run the <a href="https://github.com/sanshui-123/supplier-quote-landed-cost">open-source Python landed cost calculator</a> with the included phone stand CSV. The third bid shows how a 2,000-unit MOQ can nearly double the cash needed for a 1,000-unit order. Replace the sample rows with your own quotes and run it offline.</p>
+
   <h2>3. Gross Margin Floor Check for Supplier Price Revisions</h2>
   <p>When an existing factory increases unit costs across a multi-SKU catalog, verify the minimum compliant retail price before pushing store updates:</p>
   <pre><code>Minimum Selling Price = New Unit Landed Cost / (1 - Target Gross Margin Rate)
