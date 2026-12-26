@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026 JSON/NDJSON Flattening, UTF-8 BOM &amp; Multi-Platform Shopify CSV Reference</title>
+  <meta name="description" content="Programmatically verified UTF-8 BOM byte specs, REST wrapper unwrapping rules, and POS/Marketplace-to-Shopify Product CSV field mappings.">
+  <link rel="canonical" href="https://sanshui-123.github.io/json-ndjson-and-shopify-pos-csv-schema-reference/">
+  <style>
+    :root { color-scheme: light dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { max-width: 840px; margin: 40px auto; padding: 0 20px; line-height: 1.65; }
+    h1 { font-size: 1.65rem; margin-bottom: 0.3rem; }
+    h2 { font-size: 1.18rem; margin-top: 2rem; border-bottom: 1px solid rgba(128,128,128,0.28); padding-bottom: 0.3rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.94rem; }
+    th, td { border: 1px solid rgba(128,128,128,0.3); padding: 8px 10px; text-align: left; }
+    th { background: rgba(128,128,128,0.12); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+    .meta { opacity: 0.75; font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <p class="meta"><a href="https://sanshui-123.github.io/">← Open Reference Datasets</a> · Updated 2026-12-26</p>
+  <h1>2026 JSON/NDJSON Flattening, UTF-8 BOM &amp; Multi-Platform Shopify CSV Reference</h1>
+  <p class="meta">Browser-local data transformation &amp; catalog migration benchmarks for <a href="https://rowandrecord.com/json-to-csv-converter.html">Row &amp; Record JSON to CSV Converter</a> and the <a href="https://rowandrecord.com/shopify-csv-migration-kit.html">12-Platform Shopify CSV Migration Kit</a>.</p>
+
+  <h2>1. Nested JSON &amp; NDJSON Schema Rules</h2>
+  <table>
+    <thead><tr><th>Input Shape</th><th>Common Failure in Naive Converters</th><th>Required Normalization</th></tr></thead>
+    <tbody>
+      <tr><td><code>{"products": [...]}</code></td><td>Outputs 1-row object string</td><td>Auto-unwrap top-level REST wrapper array</td></tr>
+      <tr><td><code>pricing.compare_at</code></td><td>Drops deep keys or leaves <code>[object Object]</code></td><td>Flatten with dot or underscore path + full key union</td></tr>
+      <tr><td><code>variants: [{sku}, ...]</code></td><td>Serializes child variants into 1 unreadable cell</td><td>Expand object arrays into child rows or join scalar arrays with <code>; </code></td></tr>
+      <tr><td><code>feed.ndjson</code> (<code>.jsonl</code>)</td><td>Fails JSON.parse on multi-line stream</td><td>Parse line-by-line and compute union schema across all records</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Encoding &amp; Excel-Corruption Safeguards</h2>
+  <ul>
+    <li><strong>UTF-8 BOM Header (<code>0xEF 0xBB 0xBF</code>, 3 bytes)</strong>: Required when opening UTF-8 CSVs in desktop Excel so non-ASCII currency, accents, and CJK characters render without mojibake.</li>
+    <li><strong>UPC / EAN Scientific Notation Trap</strong>: 12-digit UPCs opened directly in Excel collapse to <code>1.23E+11</code> and strip leading zeros. Inspect raw values locally using <a href="https://rowandrecord.com/csv-viewer-online.html">Row &amp; Record Online CSV Viewer</a> before saving.</li>
+    <li><strong>EU Excel Delimiter Switch</strong>: European locales expect Semicolon (<code>;</code>) delimiters rather than Comma (<code>,</code>) when comma decimals are present.</li>
+  </ul>
+
+  <h2>3. POS &amp; Marketplace Source Mappings to Shopify Product CSV</h2>
+  <table>
+    <thead><tr><th>Source Platform</th><th>Primary Export Trap</th><th>Browser-Local Converter</th></tr></thead>
+    <tbody>
+      <tr><td>Clover POS</td><td>Modifier groups &amp; tax flags mapped inconsistently</td><td><a href="https://rowandrecord.com/clover-to-shopify-csv.html">Clover POS to Shopify CSV</a></td></tr>
+      <tr><td>Square POS</td><td>GTIN leading zeros &amp; multi-location stock columns</td><td><a href="https://rowandrecord.com/square-to-shopify-csv.html">Square POS to Shopify CSV</a></td></tr>
+      <tr><td>Lightspeed Retail</td><td>System ID vs. Custom SKU &amp; matrix item variants</td><td><a href="https://rowandrecord.com/lightspeed-to-shopify-csv.html">Lightspeed to Shopify CSV</a></td></tr>
+      <tr><td>Magento 2</td><td><code>additional_attributes</code> packed key=value strings</td><td><a href="https://rowandrecord.com/magento-to-shopify-csv.html">Magento 2 to Shopify CSV</a></td></tr>
+      <tr><td>eBay Seller Hub</td><td>HTML description wrappers &amp; variation specifics</td><td><a href="https://rowandrecord.com/ebay-to-shopify-csv.html">eBay to Shopify CSV</a></td></tr>
+      <tr><td>Supplier / Wholesale</td><td>Arbitrary header names &amp; missing Handle slugs</td><td><a href="https://rowandrecord.com/supplier-csv-to-shopify.html">Supplier CSV to Shopify</a></td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. Companion References</h2>
+  <ul>
+    <li><a href="https://rowandrecord.com/shopify-csv-migration-kit.html">12-Platform Shopify CSV Template &amp; Unlimited-Row Offline Python Linter Kit ($9)</a></li>
+    <li><a href="https://rowandrecord.com/json-to-csv-converter.html">JSON &amp; NDJSON to CSV Converter Online (0 Bytes Uploaded)</a></li>
+    <li><a href="https://rowandrecord.com/csv-viewer-online.html">Fast Browser-Local CSV Table Reader &amp; Column Profiler</a></li>
+    <li><a href="https://rowandrecord.com/guide.html">Shopify CSV Format Field Guide</a></li>
+  </ul>
+</body>
+</html>
