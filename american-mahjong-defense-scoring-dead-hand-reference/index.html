@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026 American Mahjong Defense, Scoring Payout &amp; Dead-Hand Reference</title>
+  <meta name="description" content="Programmatically verified 152-tile vs. 166-tile American Mahjong breakdown, 5-tier safe discard ladder, 4-player payout matrix, and dead-hand commitment rules.">
+  <link rel="canonical" href="https://sanshui-123.github.io/american-mahjong-defense-scoring-dead-hand-reference/">
+  <style>
+    :root { color-scheme: light dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { max-width: 860px; margin: 40px auto; padding: 0 20px; line-height: 1.65; }
+    h1 { font-size: 1.65rem; margin-bottom: 0.3rem; }
+    h2 { font-size: 1.18rem; margin-top: 2rem; border-bottom: 1px solid rgba(128,128,128,0.28); padding-bottom: 0.3rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.94rem; }
+    th, td { border: 1px solid rgba(128,128,128,0.3); padding: 8px 10px; text-align: left; }
+    th { background: rgba(128,128,128,0.12); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+    .meta { opacity: 0.75; font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <p class="meta"><a href="https://sanshui-123.github.io/">← Open Reference Datasets</a> · Updated 2026-12-29</p>
+  <h1>2026 American Mahjong Defense, Scoring Payout &amp; Dead-Hand Reference</h1>
+  <p class="meta">152-tile table reference and payout benchmarks for <a href="https://mahjongfirst.com/">Mahjong First</a> (<a href="https://gist.github.com/sanshui-123/2d45db9f60321439fe7a979f0c62bead">Public Gist Dataset</a>).</p>
+
+  <h2>1. 152-Tile Play Set vs. 166-Tile Retail Box</h2>
+  <ul>
+    <li><strong>Official 152-Tile Table (4 walls &times; 19 stacks)</strong>: <code>36</code> Dots + <code>36</code> Bams + <code>36</code> Craks (<code>108</code> suited) + <code>16</code> Winds + <code>12</code> Dragons (Red, Green, White/Soap) + <code>8</code> Flowers + <code>8</code> Jokers = <code>152</code> tiles.</li>
+    <li><strong>166-Tile Retail Box</strong>: Bundles <code>14</code> spares (<code>+2</code> Jokers, <code>+8</code> Flowers, <code>+4</code> Blanks)—remove spares before shuffling. Audit any box with the <a href="https://mahjongfirst.com/how-many-tiles-in-american-mahjong.html">152 vs. 166 Tile Box Auditor</a>.</li>
+  </ul>
+
+  <h2>2. 5-Tier Safe Discard Ladder (&lt; 20–24 Wall Tiles Remaining)</h2>
+  <table>
+    <thead><tr><th>Safety Tier</th><th>Tile Category</th><th>Call Risk</th><th>Table Reasoning</th></tr></thead>
+    <tbody>
+      <tr><td>Tier 1 (Safest)</td><td>Discarded Joker</td><td><code>0%</code></td><td>Discarded Jokers are dead—illegal to call even for Mah Jongg</td></tr>
+      <tr><td>Tier 2</td><td>4th Copy of Visible Tile</td><td><code>~2%</code></td><td>Cannot form a natural pair; only hits rare Single waits (e.g., <code>2026</code>)</td></tr>
+      <tr><td>Tier 3</td><td>Immediate Echo</td><td>Low</td><td>Passed uncalled 1 turn ago (check opponents who drew since)</td></tr>
+      <tr><td>Tier 4</td><td>2-Out Terminal (<code>1</code> or <code>9</code>)</td><td>Moderate</td><td>Participates in fewer consecutive runs than middle <code>4–5–6</code> tiles</td></tr>
+      <tr><td>Tier 5 (Riskiest)</td><td>Unseen Number / Flower / Soap (<code>0</code>)</td><td>High</td><td>Avoid once any opponent shows <code>2+</code> exposures (<code>3</code> exposures = likely set)</td></tr>
+    </tbody>
+  </table>
+  <p>Test live opponent exposures with the <a href="https://mahjongfirst.com/american-mahjong-defense-and-safe-discards.html">American Mahjong Defense &amp; Safe Discard Analyzer</a>.</p>
+
+  <h2>3. 4-Player Scoring Payout Matrix (Points / Cents)</h2>
+  <table>
+    <thead><tr><th>Card Value</th><th>Called (Thrower / Others)</th><th>Total (Called)</th><th>Self-Pick (Each &times; 3)</th><th>Total (Self-Pick)</th><th>Jokerless Called</th><th>Jokerless Self-Pick</th></tr></thead>
+    <tbody>
+      <tr><td><code>25</code></td><td><code>50 / 25 / 25</code></td><td><code>100</code></td><td><code>50 &times; 3</code></td><td><code>150</code></td><td><code>200</code></td><td><code>300</code></td></tr>
+      <tr><td><code>30</code></td><td><code>60 / 30 / 30</code></td><td><code>120</code></td><td><code>60 &times; 3</code></td><td><code>180</code></td><td><code>240</code></td><td><code>360</code></td></tr>
+      <tr><td><code>35</code></td><td><code>70 / 35 / 35</code></td><td><code>140</code></td><td><code>70 &times; 3</code></td><td><code>210</code></td><td><code>280</code></td><td><code>420</code></td></tr>
+      <tr><td><code>50</code></td><td><code>100 / 50 / 50</code></td><td><code>200</code></td><td><code>100 &times; 3</code></td><td><code>300</code></td><td><code>400</code></td><td><code>600</code></td></tr>
+      <tr><td><code>75</code></td><td><code>150 / 75 / 75</code></td><td><code>300</code></td><td><code>150 &times; 3</code></td><td><code>450</code></td><td><code>600</code></td><td><code>900</code></td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><strong>3+ Exposures Thrower Penalty</strong>: Throwing a winning discard to a player with <code>3+</code> exposures shifts the entire <code>4&times;</code> payout onto the discarder alone.</li>
+    <li><strong>Singles &amp; Pairs</strong>: Inherently Jokerless, so no extra <code>2&times;</code> Jokerless bonus applies. Wall Game = <code>0</code> pts. See <a href="https://mahjongfirst.com/american-mahjong-scoring-rules.html">American Mahjong Scoring Rules</a>.</li>
+  </ul>
+
+  <h2>4. Dead-Hand, Rack Commitment &amp; Window of Opportunity</h2>
+  <ul>
+    <li><strong>13/14-Tile Count Check</strong>: Holding <code>12</code> or <code>15+</code> tiles between turns makes the hand dead on the spot; exposed Jokers on a dead rack are locked (no swaps). <a href="https://mahjongfirst.com/american-mahjong-dead-hand-rules.html">Dead Hand Referee</a>.</li>
+    <li><strong>Window of Opportunity</strong>: A discard remains callable until the next player places their wall draw atop/inside the rack slope or names/drops a discard; Mah Jongg overrides an exposure call. <a href="https://mahjongfirst.com/american-mahjong-etiquette-and-tournament-rules.html">Tournament Etiquette &amp; Call Priority</a>.</li>
+    <li><strong>Companion Guides</strong>: <a href="https://mahjongfirst.com/2027-american-mahjong-card-guide.html">2027 Card Timeline</a> · <a href="https://mahjongfirst.com/american-mahjong-blank-tiles-and-house-rules.html">Blank Tiles &amp; House Rules</a> · <a href="https://mahjongfirst.com/printable-pack.html">6-Page Printable Cheat Sheet Pack ($7 + Free Sheet 01)</a>.</li>
+  </ul>
+</body>
+</html>
